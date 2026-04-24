@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <meta name="description" content="Соранча - умный голосовой помощник, активируемый по имени">
+    <title>Соранча | Голосовой помощник</title>
+    
+    <!-- Подключаем стили -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Favicon (опционально) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦗</text></svg>">
+</head>
+<body>
+    <div class="container">
+        <div class="assistant-card">
+            <div class="icon-container">
+                <div class="icon" id="assistant-icon">🦗</div>
+                <div class="pulse-ring" id="pulse-ring"></div>
+            </div>
+            
+            <h1>Соранча</h1>
+            <p class="subtitle">Умный голосовой помощник</p>
+            
+            <div class="feature-badge">
+                ⚡ Активация по имени
+            </div>
+            
+            <button id="enable-microphone" class="mic-button">
+                <span class="button-icon">🎙️</span>
+                <span class="button-text">Одно разрешение на микрофон</span>
+            </button>
+            
+            <div id="sarancha-status" class="status-panel">
+                <div class="status-indicator"></div>
+                <div class="status-text">⚡ Нажмите кнопку, чтобы дать доступ к микрофону</div>
+            </div>
+            
+            <div class="commands-panel">
+                <h3>📋 Примеры команд</h3>
+                <div class="command-list">
+                    <div class="command-item">"Соранча, сколько времени?"</div>
+                    <div class="command-item">"Соранча, расскажи шутку"</div>
+                    <div class="command-item">"Соранча, открой YouTube"</div>
+                    <div class="command-item">"Соранча, какая погода?"</div>
+                    <div class="command-item">"Соранча, открой калькулятор"</div>
+                </div>
+            </div>
+            
+            <div class="note">
+                <p>🔒 Микрофон запрашивается <strong>ОДИН РАЗ</strong> при нажатии кнопки</p>
+                <p>🎯 Скажите <strong>"Соранча"</strong> и дождитесь звукового сигнала</p>
+                <p>🌐 Для работы требуется HTTPS или localhost</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Подключаем скрипт помощника -->
+    <script src="sarancha.js"></script>
+</body>
+</html>
