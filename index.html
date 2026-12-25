@@ -148,3 +148,248 @@ function stopCamera() {
     scanner = null;
   }
 }
+function onScanSuccess(text) {
+  if (!scanCb) return;
+  stopCamera();
+  document.getElementById('scanModal').classList.remove('show');
+  const cb = scanCb; scanCb = null;
+  cb(text.trim());
+}
+function closeScanner() {
+  stopCamera(); scanCb = null;
+  document.getElementById('scanModal').classList.remove('show');
+}
+
+document.getElementById('btnScanClose').onclick = closeScanner;
+document.getElementById('btnScanStop').onclick = closeScanner;
+document.getElementById('btnScanConfirm').onclick = () => {
+  const v = document.getElementById('scanInput').value.trim();
+  if (v) onScanSuccess(v);
+};
+document.getElementById('scanInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const v = e.target.value.trim();
+    if (v) onScanSuccess(v);
+  }
+});
+
+/* ====== LOGIN ====== */
+function renderLogin() {
+  document.getElementById('root').innerHTML = `
+    <div class="login-wrap"><div class="panel">
+      <div class="brand"><div class="logo">К</div><h1>Курсив Маркет</h1><p class="muted">Курьер</p></div>
+      <h2>Вход</h2>
+      <input id="loginInput" class="input" placeholder="Логин" autocomplete="off"/>
+      <input id="passInput" class="input" type="password" placeholder="Пароль" autocomplete="off"/>
+      <div class="err" id="err"></div>
+      <button class="btn" id="btnLogin">Войти</button>
+    </div></div>
+  `;
+  document.getElementById('btnLogin').onclick = doLogin;
+  document.getElementById('passInput').addEventListener('keydown', e => { if (e.key==='Enter') doLogin(); });
+}
+
+async function doLogin() {
+  const login = document.getElementById('loginInput').value.trim().toLowerCase();
+  const pass = document.getElementById('passInput').value.trim();
+  const errEl = document.getElementById('err');
+  errEl.textContent = '';
+  if (!login || !pass) { errEl.textContent = 'Заполните все поля'; return; }
+  try {
+    const snap = await db.ref('couriers/'+login).once('value');
+    if (!snap.exists()) throw new Error('Неверный логин');
+    const c = snap.val();
+    if (c.password !== pass) throw new Error('Неверный пароль');
+    state.login = login;
+    state.courier = c;
+    localStorage.setItem('courier_login', login);
+    subscribeOrders();
+    render();
+  } catch(e) { errEl.textContent = e.message; }
+}
+
+let unsubOrders = null;
+function subscribeOrders() {
+  if (unsubOrders) { try { unsubOrders(); } catch(e){} }
+  const ref = db.ref('orderIndex');
+  const cb = snap => {
+    const all = snap.val() || {};
+    state.orders = {};
+    for (const [id, o] of Object.entries(all)) {
+      // Курьеру — транзитные заказы
+      if (o.status === 'transit' || o.status === 'courier_pvz' || o.status === 'courier_going') {
+        state.orders[id] = o;
+      }
+    }
+    render();
+  };
+  ref.on('value', cb);
+  unsubOrders = () => ref.off('value', cb);
+}
+
+function logout() {
+  if (unsubOrders) { try { unsubOrders(); } catch(e){} unsubOrders = null; }
+  localStorage.removeItem('courier_login');
+  state.login = null; state.courier = null; state.orders = {}; state.order = null;
+  renderLogin();
+}
+
+/* ====== RENDER ====== */
+function render() {
+  if (!state.login) { renderLogin(); return; }
+  const root = document.getElementById('root');
+  let content = '';
+
+  if (state.order) {
+    const o = state.order;
+    const allScanned = o.units.every(u => state.scannedProducts.includes(u.qr));
+    content = `
+      <h2>Доставка</h2>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <b>Заказ ${esc(o.code6)}</b>
+          <span class="badge transit">${esc(o.status)}</span>
+        </div>
+        <div class="muted small">📦 Коробка: ${esc(o.boxCode)}</div>
+        <div class="muted small">📍 ${esc(o.pvzAddress||o.pvzName||'')}</div>
+        <div class="muted small">👤 ${esc(o.phone)}</div>
+      </div>
+      <div class="card">
+        <h3>Товары (${state.scannedProducts.length}/${o.units.length})</h3>
+        ${o.units.map(u => {
+          const scanned = state.scannedProducts.includes(u.qr);
+          return `<div style="display:flex;align-items:center;gap:10px;padding:8px;margin-bottom:4px;border-radius:8px;background:${scanned?'rgba(37,209,138,.1)':'var(--card2)'}">
+            <span>${scanned?'✓':'○'}</span>
+            <span style="flex:1;font-size:13px">${esc(u.name)}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      ${!allScanned ? `<button class="scan-btn" id="btnScanProduct">📷 Сканировать товар</button>` : ''}
+      <button class="btn ok" id="btnDeliverConfirm" ${!allScanned?'disabled':''}>
+        ${allScanned ? 'Доставлено' : 'Отсканируйте все товары'}
+      </button>
+      <button class="btn ghost" id="btnCancel">Отмена</button>
+    `;
+  } else {
+    const orders = Object.entries(state.orders);
+    content = `
+      <h2>Заказы в доставке</h2>
+      ${orders.length ? orders.map(([id, o]) => `
+        <div class="order-card" data-order="${id}">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <b>Код ${esc(o.code6)}</b>
+            <span class="badge transit">${esc(o.status)}</span>
+          </div>
+          <div class="muted small">📍 ${esc(o.pvzAddress || o.pvzName || '')}</div>
+          <div class="muted small">👤 ${esc(o.phone)} · 💰 ${fmt(o.total)}</div>
+          <div style="margin-top:10px">
+            <button class="btn small blue" data-pick="${id}">Взять заказ</button>
+          </div>
+        </div>
+      `).join('') : '<div class="empty">Нет заказов для доставки</div>'}
+      <button class="btn ghost" id="btnLogout" style="margin-top:16px">Выйти</button>
+    `;
+  }
+
+  root.innerHTML = `
+    <div class="header">
+      <div class="logo-sm">Курсив <span>Маркет</span> · Курьер</div>
+      <div class="muted small">${esc(state.courier?.name || state.login)}</div>
+    </div>
+    <div class="content">${content}</div>
+  `;
+  bind();
+}
+
+function bind() {
+  const $ = id => document.getElementById(id);
+  if ($('btnLogout')) $('btnLogout').onclick = logout;
+
+  document.querySelectorAll('[data-pick]').forEach(b => {
+    b.onclick = async () => {
+      const id = b.dataset.pick;
+      const idxSnap = await db.ref('orderIndex/'+id).once('value');
+      if (!idxSnap.exists()) { toast('Заказ не найден', 'err'); return; }
+      const idx = idxSnap.val();
+      const orderSnap = await db.ref('users/'+idx.phone+'/orders/'+id).once('value');
+      const order = orderSnap.val();
+      state.order = { id, phone: idx.phone, ...order };
+      state.scannedProducts = [];
+      // Отметить как courier_going
+      await db.ref('orderIndex/'+id+'/status').set('courier_going');
+      await db.ref('users/'+idx.phone+'/orders/'+id+'/status').set('courier_going');
+      render();
+    };
+  });
+
+  if ($('btnScanProduct')) $('btnScanProduct').onclick = () => {
+    openScanner('Сканирование товара', (text) => {
+      const o = state.order;
+      const unit = o.units.find(u => u.qr === text);
+      if (!unit) { toast('Товар не найден', 'err'); return; }
+      if (!state.scannedProducts.includes(text)) {
+        state.scannedProducts.push(text);
+        toast('Товар проверен', 'ok');
+      }
+      render();
+    });
+  };
+
+  if ($('btnDeliverConfirm')) $('btnDeliverConfirm').onclick = async () => {
+    const o = state.order;
+    try {
+      const updates = {};
+      // Если доставка в ПВЗ — статус ready (клиент заберёт)
+      // Если курьером — статус issued (доставлено клиенту)
+      const newStatus = o.deliveryType === 'courier' ? 'issued' : 'ready';
+      updates['orderIndex/'+o.id+'/status'] = newStatus;
+      updates['users/'+o.phone+'/orders/'+o.id+'/status'] = newStatus;
+      if (newStatus === 'issued') {
+        updates['users/'+o.phone+'/orders/'+o.id+'/issuedAt'] = Date.now();
+      }
+      await db.ref().update(updates);
+      toast(newStatus === 'issued' ? 'Доставлено клиенту' : 'Доставлено в ПВЗ', 'ok');
+      state.order = null; state.scannedProducts = [];
+      render();
+    } catch(e) { toast(e.message, 'err'); }
+  };
+  if ($('btnCancel')) $('btnCancel').onclick = () => {
+    state.order = null; state.scannedProducts = []; render();
+  };
+}
+
+/* ====== BOOT ====== */
+(async function boot() {
+  const saved = localStorage.getItem('courier_login');
+  if (saved) {
+    try {
+      const snap = await db.ref('couriers/'+saved).once('value');
+      if (snap.exists()) {
+        state.login = saved;
+        state.courier = snap.val();
+        subscribeOrders();
+        render();
+        return;
+      }
+    } catch(e) {}
+    localStorage.removeItem('courier_login');
+  }
+  renderLogin();
+})();
+
+/* PWA */
+if ('serviceWorker' in navigator){
+  navigator.serviceWorker.register('curier-sw.js').catch(()=>{});
+}
+const _manifest = {
+  name: 'Курсив Маркет — Курьер', short_name: 'Курсив Курьер', start_url: './curier.html',
+  display: 'standalone', background_color: '#0b1020', theme_color: '#0b1020',
+  icons: [{ src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#7c5bff" width="100" height="100" rx="20"/><text x="50" y="68" text-anchor="middle" font-size="50" fill="#fff" font-weight="700">К</text></svg>'), sizes: '512x512', type: 'image/svg+xml' }]
+};
+const _link = document.createElement('link');
+_link.rel = 'manifest';
+_link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(_manifest));
+document.head.appendChild(_link);
+</script>
+</body>
+</html>
