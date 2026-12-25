@@ -4,13 +4,11 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"/>
 <meta name="theme-color" content="#0b1020"/>
-<meta name="apple-mobile-web-app-capable" content="yes"/>
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <title>Курсив Маркет — Курьер</title>
 <style>
 :root{--bg:#0b1020;--card:#141b33;--card2:#1b2444;--text:#e8ecff;--muted:#8b95c2;
   --accent:#5b7cff;--accent2:#7c5bff;--ok:#25d18a;--err:#ff5b6e;--warn:#ffc107;
-  --blue:#5b9cff;--orange:#ff8a00;--border:#26305a}
+  --blue:#5b9cff;--border:#26305a}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   background:radial-gradient(1200px 800px at 20% -10%, #1a2350, #0b1020 60%);
@@ -27,15 +25,14 @@ h3{font-size:15px;color:var(--muted);font-weight:600;margin:0 0 10px}
 .input{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--border);
   background:#0f1530;color:var(--text);font-size:15px;margin-bottom:10px;font-family:inherit;outline:none}
 .input:focus{border-color:var(--accent)}
-.pin{letter-spacing:14px;text-align:center;font-size:24px}
 .btn{width:100%;padding:13px;border-radius:12px;border:none;cursor:pointer;font-size:15px;font-weight:600;
-  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:inherit;transition:transform .1s;margin-bottom:8px}
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:inherit;margin-bottom:8px}
 .btn:active{transform:scale(.98)}
 .btn.ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
 .btn.small{width:auto;padding:8px 14px;font-size:13px;border-radius:10px;margin:0}
 .btn.ok{background:var(--ok)}
 .btn.blue{background:linear-gradient(135deg,#4b8cff,#6b6bff)}
-.btn.warn{background:var(--warn); color:#000}
+.btn.warn{background:var(--warn);color:#000}
 .btn:disabled{opacity:.5;cursor:wait}
 .login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px}
 .panel{width:100%;max-width:400px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px}
@@ -44,7 +41,6 @@ h3{font-size:15px;color:var(--muted);font-weight:600;margin:0 0 10px}
   font-size:28px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));margin-bottom:10px}
 .err{color:var(--err);font-size:13px;min-height:18px;margin-bottom:8px}
 .empty{padding:30px;text-align:center;color:var(--muted)}
-.order-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
 .badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
 .badge.transit{background:rgba(91,156,255,.15);color:var(--blue)}
 .badge.courier{background:rgba(124,91,255,.15);color:var(--accent2)}
@@ -56,14 +52,18 @@ h3{font-size:15px;color:var(--muted);font-weight:600;margin:0 0 10px}
 .modal.show{display:flex}
 .modal-body{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px;
   width:100%;max-width:460px;max-height:92vh;overflow-y:auto}
-#qrReader{width:100%;min-height:240px;border-radius:14px;overflow:hidden;background:#0a1024;border:1px solid var(--border)}
-#qrReader video{width:100%!important;height:auto!important}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .close-btn{background:transparent;border:1px solid var(--border);color:var(--muted);width:32px;height:32px;
   border-radius:10px;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
+#qrReader{width:100%;min-height:240px;border-radius:14px;overflow:hidden;background:#0a1024;border:1px solid var(--border)}
+#qrReader video{width:100%!important;height:auto!important}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:12px 20px;border-radius:12px;
-  background:var(--card2);border:1px solid var(--border);font-size:14px;z-index:9999;animation:up .2s;max-width:90vw}
+  background:var(--card2);border:1px solid var(--border);font-size:14px;z-index:9999;max-width:90vw}
 .toast.ok{border-color:var(--ok)} .toast.err{border-color:var(--err)}
-@keyframes up{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.order-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:14px}
+.scan-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:12px;
+  background:var(--card2);border:1px dashed var(--border);color:var(--text);cursor:pointer;
+  font-family:inherit;font-size:14px;margin-bottom:10px;width:100%}
 </style>
 </head>
 <body>
@@ -71,15 +71,15 @@ h3{font-size:15px;color:var(--muted);font-weight:600;margin:0 0 10px}
 
 <!-- SCANNER MODAL -->
 <div id="scanModal" class="modal"><div class="modal-body">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+  <div class="modal-head">
     <b id="scanTitle">Сканирование QR клиента</b>
     <button class="close-btn" id="btnScanClose">✕</button>
   </div>
   <div id="qrReader"></div>
-  <p class="muted small" style="text-align:center;margin:14px 0 8px">или введите код вручную / 2D-сканером</p>
+  <p class="muted small" style="text-align:center;margin:12px 0 6px">или введите код вручную / 2D-сканером</p>
   <input id="scanInput" class="input" placeholder="mkt:..." autocomplete="off"/>
-  <button class="btn" id="btnScanManual">Подтвердить</button>
-  <button class="btn ghost" id="btnScanStop" style="margin-top:8px">Остановить камеру</button>
+  <button class="btn" id="btnScanConfirm">Подтвердить</button>
+  <button class="btn ghost" id="btnScanStop">Остановить камеру</button>
 </div></div>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
@@ -109,388 +109,42 @@ function toast(msg, type){
   document.body.appendChild(t);
   setTimeout(()=>t.remove(), 2800);
 }
-function openModal(id){ document.getElementById(id).classList.add('show'); }
-function closeModal(id){ document.getElementById(id).classList.remove('show'); }
 
-/* ====== SCANNER (камера 2с + 2D-сканер без таймаута) ====== */
-const Scanner = {
-  handler: null,
-  buffer: '',
-  lastKeyTime: 0,
-  qr: null,
-  active: false,
-  scanning: false,
-  cameraTimer: null,
-  timeoutMs: 2000, // 2 секунды для камеры
-
-  init(){
-    document.addEventListener('keydown', e => {
-      if (e.target.matches('input, textarea')) return;
-      const t = Date.now();
-      if (t - this.lastKeyTime > 80) this.buffer = '';
-      this.lastKeyTime = t;
-      if (e.key === 'Enter' && this.buffer.length >= 4){
-        e.preventDefault();
-        const code = this.buffer; this.buffer = '';
-        this.clearCameraTimer();
-        this.process(code);
-      } else if (e.key.length === 1){
-        this.buffer += e.key;
-      }
-    });
-  },
-
-  process(code){
-    if (!this.scanning) return;
-    this.scanning = false;
-    this.clearCameraTimer();
-    if (this.handler) this.handler(String(code).trim());
-  },
-
-  onScan(fn){
-    this.handler = fn;
-    this.scanning = true;
-    this.buffer = '';
-  },
-
-  clearCameraTimer(){
-    if (this.cameraTimer){
-      clearTimeout(this.cameraTimer);
-      this.cameraTimer = null;
-    }
-  },
-
-  async startCamera(elementId, title){
-    document.getElementById('scanTitle').textContent = title || 'Сканирование';
-    document.getElementById('scanInput').value = '';
-    this.scanning = true;
-    openModal('scanModal');
-    this.clearCameraTimer();
-
-    if (this.active) return;
-    this.active = true;
-
-    try {
-      this.qr = new Html5Qrcode(elementId);
-      await this.qr.start(
-        { facingMode: 'environment' },
-        { fps: 10, qrbox: { width: 240, height: 240 } },
-        text => {
-          if (this.scanning){
-            this.scanning = false;
-            this.clearCameraTimer();
-            this.stopCamera();
-            if (this.handler) this.handler(String(text).trim());
-          }
-        },
-        () => {}
-      );
-
-      // Таймаут 2 сек для камеры: если QR не найден — закрываем
-      this.cameraTimer = setTimeout(() => {
-        if (this.scanning && this.active){
-          this.scanning = false;
-          this.stopCamera();
-          toast('QR не найден за 2 секунды. Попробуйте ещё раз', 'err');
-        }
-      }, this.timeoutMs);
-    } catch(e){
-      this.active = false;
-      toast('Камера недоступна: ' + (e.message || e), 'err');
-    }
-  },
-
-  async stopCamera(){
-    this.clearCameraTimer();
-    if (!this.active) return;
-    this.active = false;
-    try { await this.qr.stop(); } catch(e){}
-    try { this.qr.clear(); } catch(e){}
-    this.qr = null;
-  },
-
-  stopAll(){
-    this.scanning = false;
-    this.clearCameraTimer();
-    this.stopCamera();
-    closeModal('scanModal');
-  }
-};
-Scanner.init();
-
-/* ====== STATE ====== */
 const state = {
   login: null,
   courier: null,
-  orders: {},
+  orders: {},  // orderIndex filtered for this courier (транзитные)
+  order: null,
+  scannedProducts: [],
 };
 
-let unsubCourier = null, unsubOrders = null;
-let renderPending = false;
+/* ====== SCANNER ====== */
+let scanner = null, scanCb = null, scanTimeout = null;
 
-function renderSoon(){
-  if (renderPending) return;
-  renderPending = true;
-  requestAnimationFrame(()=>{ renderPending = false; render(); });
-}
-
-/* ====== LOGIN ====== */
-function renderLogin(){
-  document.getElementById('root').innerHTML = `
-    <div class="login-wrap"><div class="panel">
-      <div class="brand"><div class="logo">К</div><h1>Курсив Курьер</h1></div>
-      <h2>Вход для курьера</h2>
-      <p class="muted small">Введите логин и пароль, выданные администратором</p>
-      <input id="loginInput" class="input" placeholder="Логин" autocomplete="username"/>
-      <input id="passInput" class="input" type="password" placeholder="Пароль" autocomplete="current-password"/>
-      <div class="err" id="err"></div>
-      <button class="btn" id="btnLogin">Войти</button>
-    </div></div>
-  `;
-  const go = async () => {
-    const login = document.getElementById('loginInput').value.trim().toLowerCase();
-    const pass = document.getElementById('passInput').value;
-    const err = document.getElementById('err');
-    err.textContent = '';
-    if (!login || !pass){ err.textContent = 'Заполните оба поля'; return; }
-    document.getElementById('btnLogin').textContent = 'Проверяем…';
-    try {
-      const snap = await db.ref('couriers/'+login).once('value');
-      if (!snap.exists()) throw new Error('Неверный логин или пароль');
-      const data = snap.val();
-      if (data.password !== pass) throw new Error('Неверный логин или пароль');
-      localStorage.setItem('courier_session', login);
-      subscribe(login);
-    } catch(e){
-      err.textContent = e.message;
-      document.getElementById('btnLogin').textContent = 'Войти';
-    }
-  };
-  document.getElementById('btnLogin').onclick = go;
-  document.getElementById('passInput').addEventListener('keydown', e => { if (e.key==='Enter') go(); });
-}
-
-function subscribe(login){
-  state.login = login;
-  if (unsubCourier) try{unsubCourier();}catch(e){}
-  if (unsubOrders) try{unsubOrders();}catch(e){}
-
-  const cRef = db.ref('couriers/'+login);
-  const cCb = snap => {
-    if (!snap.exists()){ logout(); return; }
-    state.courier = snap.val(); renderSoon();
-  };
-  cRef.on('value', cCb);
-  unsubCourier = () => cRef.off('value', cCb);
-
-  const oRef = db.ref('orderIndex');
-  const oCb = snap => {
-    const all = snap.val() || {};
-    const filtered = {};
-    for (const [id, o] of Object.entries(all)) {
-      if (o.deliveryType === 'courier') {
-        if (o.status === 'transit' || (o.status && o.status.startsWith('courier'))) {
-          if (o.status === 'transit' || o.courierLogin === state.login) {
-            filtered[id] = o;
-          }
-        }
-      }
-    }
-    state.orders = filtered;
-    renderSoon();
-  };
-  oRef.on('value', oCb);
-  unsubOrders = () => oRef.off('value', oCb);
-}
-
-function logout(){
-  if (unsubCourier) try{unsubCourier();}catch(e){}
-  if (unsubOrders) try{unsubOrders();}catch(e){}
-  unsubCourier = unsubOrders = null;
-  localStorage.removeItem('courier_session');
-  state.login = null; state.courier = null; state.orders = {};
-  render();
-}
-
-/* ====== STATUS ====== */
-function statusLabel(s){
-  if (s === 'pending' || s === 'transit') return 'Новый';
-  if (s === 'courier_pvz') return 'Забираю заказ';
-  if (s === 'courier_going') return 'Выезжаю к вам';
-  if (s === 'courier_arrived') return 'Приехал';
-  if (s === 'issued') return 'Выдан';
-  return s;
-}
-
-async function updateOrderStatus(orderId, newStatus){
-  const o = state.orders[orderId];
-  if (!o) return;
-
-  const updates = {};
-  updates['orderIndex/'+orderId+'/status'] = newStatus;
-  if (o.phone) {
-    updates['users/'+o.phone+'/orders/'+orderId+'/status'] = newStatus;
-  }
-  if (newStatus === 'courier_pvz') {
-    updates['orderIndex/'+orderId+'/courierLogin'] = state.login;
-    if (o.phone) updates['users/'+o.phone+'/orders/'+orderId+'/courierLogin'] = state.login;
-  }
-  await db.ref().update(updates);
-  toast('Статус обновлен', 'ok');
-}
-
-async function confirmDelivery(orderId, qrText){
-  const o = state.orders[orderId];
-  if (!o) throw new Error('Заказ не найден');
-  const cleanQr = String(qrText||'').trim().replace(/^mkt:/i,'');
-  if (cleanQr !== orderId) throw new Error('QR не совпадает с заказом');
-
-  const updates = {};
-  updates['orderIndex/'+orderId+'/status'] = 'issued';
-  if (o.phone) {
-    updates['users/'+o.phone+'/orders/'+orderId+'/status'] = 'issued';
-    updates['users/'+o.phone+'/orders/'+orderId+'/issuedAt'] = Date.now();
-  }
-  if (o.paymentStatus === 'unpaid') {
-    updates['orderIndex/'+orderId+'/paymentStatus'] = 'paid';
-    if (o.phone) updates['users/'+o.phone+'/orders/'+orderId+'/paymentStatus'] = 'paid';
-  }
-  await db.ref().update(updates);
-  toast('Заказ успешно выдан!', 'ok');
-}
-
-/* ====== SCAN DELIVERY ====== */
-function startDeliveryScan(){
-  Scanner.onScan(async code => {
-    const orderId = code.replace(/^mkt:/i, '');
-    const o = state.orders[orderId];
-    if (!o){
-      toast('Заказ не найден', 'err');
-      Scanner.startCamera('qrReader', 'Сканируйте QR клиента');
-      return;
-    }
-    if (o.status !== 'courier_arrived'){
-      toast('Курьер ещё не приехал к этому заказу', 'err');
-      Scanner.startCamera('qrReader', 'Сканируйте QR клиента');
-      return;
-    }
-    try {
-      await confirmDelivery(orderId, code);
-      Scanner.stopAll();
-      render();
-    } catch(e){
-      toast(e.message, 'err');
-      Scanner.startCamera('qrReader', 'Сканируйте QR клиента');
-    }
-  });
-  Scanner.startCamera('qrReader', 'Сканируйте QR клиента');
-}
-
-/* ====== RENDER ====== */
-function render(){
-  if (!state.login || !state.courier){ renderLogin(); return; }
-
-  const orders = Object.entries(state.orders).sort(([,a],[,b])=>b.ts-a.ts);
-  const arrivedCount = orders.filter(([,o]) => o.status === 'courier_arrived').length;
-
-  document.getElementById('root').innerHTML = `
-    <div class="header">
-      <div class="logo-sm">Курсив <span>Курьер</span></div>
-      <button class="btn ghost small" id="btnLogout">Выйти</button>
-    </div>
-    <div class="content">
-      <h2>Мои доставки (${orders.length})</h2>
-      <p class="muted small" style="margin:0 0 12px">Клиент: ${esc(state.courier.name || state.login)}</p>
-      ${arrivedCount > 0 ? `<button class="btn ok" id="btnDeliveryScan" style="margin-bottom:14px">📷 Сканировать QR клиента (${arrivedCount})</button>` : ''}
-      ${orders.length ? orders.map(([id, o]) => {
-        const isPaid = o.paymentStatus === 'paid';
-        return `
-        <div class="order-card">
-          <div style="display:flex;justify-content:space-between;margin-bottom:8px;align-items:center">
-            <b>Заказ #${id.slice(-4)}</b>
-            <div>
-              <span class="badge ${isPaid?'paid':'unpaid'}">${isPaid?'Оплачен':'Наличные'}</span>
-              <span class="badge ${o.status.startsWith('courier')?'courier':'transit'}">${statusLabel(o.status)}</span>
-            </div>
-          </div>
-          <div style="font-size:14px;margin-bottom:6px">Клиент: ${esc(o.phone)}</div>
-          <div class="muted small" style="margin-bottom:6px">📍 ${esc(o.pvzAddress || o.pvzName || '—')}</div>
-          <div class="muted small" style="margin-bottom:10px">💰 ${fmt(o.total)}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            ${o.status === 'transit' ? `<button class="btn small" data-takeorder="${id}">Взять в работу</button>` : ''}
-            ${o.status === 'courier_pvz' ? `<button class="btn small blue" data-going="${id}">Выезжаю</button>` : ''}
-            ${o.status === 'courier_going' ? `<button class="btn small warn" data-arrived="${id}">Приехал</button>` : ''}
-            ${o.status === 'courier_arrived' ? `<button class="btn small ok" data-deliver="${id}">📷 Сканировать QR клиента</button>` : ''}
-          </div>
-        </div>`;
-      }).join('') : '<div class="empty">Нет заказов для доставки</div>'}
-    </div>`;
-
-  bindView();
-}
-
-function bindView(){
-  const $ = id => document.getElementById(id);
-  if ($('btnLogout')) $('btnLogout').onclick = logout;
-  if ($('btnDeliveryScan')) $('btnDeliveryScan').onclick = () => startDeliveryScan();
-
-  document.querySelectorAll('[data-takeorder]').forEach(b => {
-    b.onclick = async () => { await updateOrderStatus(b.dataset.takeorder, 'courier_pvz'); };
-  });
-  document.querySelectorAll('[data-going]').forEach(b => {
-    b.onclick = async () => { await updateOrderStatus(b.dataset.going, 'courier_going'); };
-  });
-  document.querySelectorAll('[data-arrived]').forEach(b => {
-    b.onclick = async () => { await updateOrderStatus(b.dataset.arrived, 'courier_arrived'); };
-  });
-  document.querySelectorAll('[data-deliver]').forEach(b => {
-    b.onclick = () => startDeliveryScan();
-  });
-}
-
-/* ====== MANUAL SCAN ====== */
-document.getElementById('btnScanManual').onclick = () => {
-  const v = document.getElementById('scanInput').value.trim();
-  if (!v) return;
+function openScanner(title, cb) {
+  scanCb = cb;
+  document.getElementById('scanTitle').textContent = title;
   document.getElementById('scanInput').value = '';
-  Scanner.process(v);
-};
-document.getElementById('scanInput').addEventListener('keydown', e => {
-  if (e.key === 'Enter') document.getElementById('btnScanManual').click();
-});
-document.getElementById('btnScanClose').onclick = () => {
-  Scanner.stopAll();
-  render();
-};
-document.getElementById('btnScanStop').onclick = () => {
-  Scanner.stopCamera();
-  toast('Камера остановлена', '');
-};
-
-/* ====== BOOT ====== */
-(function boot(){
-  const saved = localStorage.getItem('courier_session');
-  if (saved){
-    db.ref('couriers/'+saved).once('value').then(snap => {
-      if (snap.exists()) subscribe(saved);
-      else render();
-    }).catch(() => render());
-  } else render();
-})();
-
-/* ====== PWA ====== */
-if ('serviceWorker' in navigator){
-  navigator.serviceWorker.register('curier-sw.js').catch(()=>{});
+  document.getElementById('scanModal').classList.add('show');
+  setTimeout(() => document.getElementById('scanInput').focus(), 50);
+  startCamera();
 }
-const _manifest = {
-  name: 'Курсив Курьер', short_name: 'Курьер', start_url: './curier.html',
-  display: 'standalone', background_color: '#0b1020', theme_color: '#0b1020',
-  icons: [{ src: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect fill="#7c5bff" width="100" height="100" rx="20"/><text x="50" y="68" text-anchor="middle" font-size="56" fill="#fff" font-weight="700">К</text></svg>'), sizes: '512x512', type: 'image/svg+xml' }]
-};
-const _link = document.createElement('link');
-_link.rel = 'manifest';
-_link.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(_manifest));
-document.head.appendChild(_link);
-</script>
-</body>
-</html>
+function startCamera() {
+  document.getElementById('qrReader').innerHTML = '';
+  try {
+    scanner = new Html5Qrcode("qrReader");
+    scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 250, height: 250 } },
+      (text) => onScanSuccess(text), () => {}
+    ).catch(e => console.warn(e));
+    scanTimeout = setTimeout(() => {
+      if (scanner && scanCb) toast('QR не распознан за 2 сек', 'err');
+    }, 2000);
+  } catch(e) {}
+}
+function stopCamera() {
+  if (scanTimeout) { clearTimeout(scanTimeout); scanTimeout = null; }
+  if (scanner) {
+    try { scanner.stop().then(() => scanner.clear()).catch(()=>{}); } catch(e) {}
+    scanner = null;
+  }
+}
